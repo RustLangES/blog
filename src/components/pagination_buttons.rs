@@ -1,5 +1,5 @@
 use crate::components::icons::StrToIcon;
-use leptos::{component, view, IntoView, Show};
+use leptos::prelude::*;
 
 #[component]
 #[must_use]
@@ -17,7 +17,7 @@ pub fn PaginationButtons(
         <>
 
             {if hide {
-                view! { <></> }
+                ().into_any()
             } else {
                 view! {
                     <>
@@ -29,6 +29,7 @@ pub fn PaginationButtons(
                         </Show>
                     </>
                 }
+                    .into_any()
             }}
         </>
     }

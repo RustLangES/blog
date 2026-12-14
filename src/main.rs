@@ -1,4 +1,5 @@
-pub mod async_component;
+#![recursion_limit = "256"]
+
 pub mod components;
 pub mod meta;
 pub mod models;
@@ -204,7 +205,7 @@ fn list_articles() -> Result<Vec<Article>, Box<dyn std::error::Error>> {
     let esta_semana_en_rust_folder = fs::read_dir("./esta_semana_en_rust")?;
     articles.append(&mut posts_from_folder(esta_semana_en_rust_folder)?);
 
-    articles.sort_by(|a, b| b.date.cmp(&a.date));
+    articles.sort_by_key(|b| std::cmp::Reverse(b.date));
 
     Ok(articles)
 }

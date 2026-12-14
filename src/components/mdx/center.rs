@@ -1,4 +1,4 @@
-use leptos::{component, view, Children, IntoView};
+use leptos::prelude::*;
 
 #[component]
 #[must_use]

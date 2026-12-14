@@ -1,4 +1,4 @@
-use leptos::{component, view, IntoView};
+use leptos::prelude::*;
 
 use comments::CommentIcon;
 use github::GithubIcon;
@@ -31,37 +31,44 @@ pub fn StrToIcon(
             <>
                 <GithubIcon size=size class=class />
             </>
-        },
+        }
+        .into_any(),
         "twitter" => view! {
             <>
                 <TwitterIcon size=size class=class />
             </>
-        },
+        }
+        .into_any(),
         "website" => view! {
             <>
                 <WebsiteIcon size=size class=class />
             </>
-        },
+        }
+        .into_any(),
         "next" => view! {
             <>
                 <NextIcon size=size class=class />
             </>
-        },
+        }
+        .into_any(),
         "linkedin" => view! {
             <>
                 <LinkedinIcon size=size class=class />
             </>
-        },
+        }
+        .into_any(),
         "comment" => view! {
             <>
                 <CommentIcon size=size class=class />
             </>
-        },
+        }
+        .into_any(),
         "rust" => view! {
             <>
                 <LogoRustPageIcon size=size class=class />
             </>
-        },
-        _ => view! { <></> },
+        }
+        .into_any(),
+        _ => ().into_any(),
     }
 }

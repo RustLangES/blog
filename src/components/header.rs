@@ -1,4 +1,4 @@
-use leptos::{component, create_signal, view, IntoView, SignalGet, SignalUpdate};
+use leptos::prelude::*;
 
 use crate::components::button_link::ButtonLink;
 use crate::components::icons::logo_rust_page::LogoRustPageIcon;
@@ -6,13 +6,13 @@ use crate::components::icons::logo_rust_page::LogoRustPageIcon;
 #[component]
 #[must_use]
 pub fn Header() -> impl IntoView {
-    let (is_open, set_is_open) = create_signal(false);
+    let (is_open, set_is_open) = signal(false);
 
     view! {
         <header class="border-b border-b-black/20 bg-orange-200 dark:bg-transparent">
             <div class="container mx-auto px-4 flex items-center justify-between flex-col lg:flex-row">
                 <div class="flex justify-between w-full lg:w-auto">
-                    <a href="https://rustlang-es.org" exact=true class="flex items-center gap-x-4">
+                    <a href="https://rustlang-es.org" class="flex items-center gap-x-4">
                         <LogoRustPageIcon size=80 />
                     </a>
                     <button

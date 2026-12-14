@@ -1,6 +1,64 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "@rustlanges/styles";
+
+@plugin "@tailwindcss/typography";
+
+@source "./src";
+
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
+@theme {
+  --font-alfa-slab: "Alfa Slab One", sans-serif;
+  --font-fira-sans: "Fira Sans", sans-serif;
+  --font-work-sans: "Work Sans", sans-serif;
+  --font-inter: Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-akira: Akira, sans-serif;
+
+  --breakpoint-xs: 475px;
+
+  --text-half: 3.5rem;
+  --leading-3lh: 2.8rem;
+
+  --color-shape-fill-light: rgb(203 213 225 / 1);
+  --color-shape-fill-dark: rgb(39 39 42 / 1);
+}
+
+@utility bg-anuncios {
+  background-image: url("https://i.imgur.com/tDlT9sr.jpg");
+}
+
+@utility bg-kaku-dev {
+  background-image: url("https://rustlang-es.org/kaku.avif");
+}
+
+@utility bg-kaku {
+  background-image: url("https://rustlang-es.org/kaku.avif");
+}
+
+@utility grid-cols-divided {
+  grid-template-columns: 2.5fr 1fr;
+}
+
+@utility grid-cols-sidebar-article {
+  grid-template-columns: 5rem 1fr;
+}
+
+@font-face {
+  font-family: "Akira";
+  font-weight: bold;
+  font-display: swap;
+  src: url("./assets/new/fonts/akira-bold.otf") format("opentype");
+}
 
 /* vietnamese */
 @font-face {

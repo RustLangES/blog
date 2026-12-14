@@ -1,4 +1,4 @@
-use leptos::{component, view, IntoView};
+use leptos::prelude::*;
 use leptos_mdx::mdx::{Components, Mdx, MdxComponentProps};
 
 use crate::components::mdx::{

@@ -1,5 +1,5 @@
 use chrono::Datelike;
-use leptos::{component, view, Children, IntoView};
+use leptos::prelude::*;
 
 use crate::{
     components::esta_semana_en_rust::header::Header,
@@ -26,19 +26,19 @@ pub fn Layout(
             <meta charset="utf-8" />
             <title>{title.clone()}</title>
             <meta name="viewport" content="width=device-width, initial-scale=1" />
-            <meta property="og:title" content=title.clone() />
+            <OgMeta property="og:title" content=title.clone() />
             <meta name="description" content=description.clone() />
-            <meta property="og:description" content=description.clone() />
-            <meta
+            <OgMeta property="og:description" content=description.clone() />
+            <OgMeta
                 property="og:site_name"
                 content=format!("Blog de Rust Lang en Español {}", get_year())
             />
-            <meta property="og:url" content="https://rustlang-es.org" />
-            <meta
+            <OgMeta property="og:url" content="https://rustlang-es.org" />
+            <OgMeta
                 property="og:image"
                 content=format!("https://blog.rustlang-es.org/articles/{slug}.png")
             />
-            <meta
+            <OgMeta
                 property="twitter:image"
                 content=format!("https://blog.rustlang-es.org/articles/{slug}.png")
             />
@@ -47,9 +47,10 @@ pub fn Layout(
             <meta name="twitter:site" content="@rustlang" />
             <link rel="icon" href="/LogoSegunMichael-134de58fcd9af94e.ico" />
             {if cfg!(debug_assertions) {
-                view! { <link rel="stylesheet" href="/output.css" /> }
+                view! { <link rel="stylesheet" href="/output.css" /> }.into_any()
             } else {
                 view! { <link rel="stylesheet" href="https://blog.rustlang-es.org/output.css" /> }
+                    .into_any()
             }}
 
             <style>

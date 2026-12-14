@@ -1,9 +1,6 @@
-use std::{cell::RefCell, collections::HashMap, rc::Rc};
+use std::collections::HashMap;
 
-use leptos::{
-    component, expect_context, ssr::render_to_string, view, Children, CollectView, Fragment,
-    IntoView,
-};
+use leptos::prelude::*;
 
 #[must_use]
 #[component]
@@ -13,58 +10,93 @@ pub fn Html(
 ) -> impl IntoView {
     let ctx = expect_context::<ShellCtx>();
     let mut class = Attrs::from(vec![("class", class)]);
-    ctx.body_attrs.borrow_mut().append(&mut class);
-    ctx.html_attrs.borrow_mut().append(&mut attrs);
+    ctx.body_attrs
+        .update_value(|body_attrs| body_attrs.append(&mut class));
+    ctx.html_attrs
+        .update_value(|html_attrs| html_attrs.append(&mut attrs));
 }
 
 #[must_use]
 #[component]
 pub fn Head(children: Children) -> impl IntoView {
     let ctx = expect_context::<ShellCtx>();
-    ctx.head_els.borrow_mut().push(children());
+    let html = children().to_html();
+    ctx.head.update_value(|head| head.push_str(&html));
 }
 
 #[must_use]
 #[component(transparent)]
 pub fn Dedup(#[prop(into)] key: String, children: Children) -> impl IntoView {
     let ctx = expect_context::<ShellCtx>();
-    let mut map = ctx.deduped_head_els.borrow_mut();
-    map.entry(key).or_insert_with(children);
+    ctx.deduped_head.update_value(|deduped_head| {
+        deduped_head
+            .entry(key)
+            .or_insert_with(|| children().to_html());
+    });
 }
 
-#[derive(Clone, Default)]
-/// `ShellCtx` holds all the elements that will be rendered to the <head> of the page.
-/// It can be modified by any component by accessing the context, but it's suggested to be used in
-/// conjunction with the exported components <Dedup />, <Title />, <Html />, ....
+// TODO: report this issue
+// <meta property="..." content="" />
+//
+// meta doesn't have `property`, it has to be added by hand :skull:
+#[component]
+pub fn OgMeta(property: &'static str, #[prop(into)] content: String) -> impl IntoView {
+    leptos::html::meta()
+        .attr("property", property)
+        .content(content)
+}
+
+// <meta name="theme-color" media="..." content="..." />`, `media` has the same issue as `property`
+// TODO: report this issue
+#[component]
+pub fn ThemeColor(media: &'static str, content: &'static str) -> impl IntoView {
+    leptos::html::meta()
+        .name("theme-color")
+        .attr("media", media)
+        .content(content)
+}
+
+// ShellCtx holds everything that goes outside of the <body> of the page, the attributes of
+// <html> and <body> and the content of <head>.
+// it's filled by the components <Html />, <Head /> and <Dedup />.
+#[derive(Clone, Copy)]
 pub struct ShellCtx {
-    head_els: Rc<RefCell<Vec<Fragment>>>,
-    deduped_head_els: Rc<RefCell<HashMap<String, Fragment>>>,
-    html_attrs: Rc<RefCell<Attrs>>,
-    body_attrs: Rc<RefCell<Attrs>>,
+    html_attrs: StoredValue<Attrs>,
+    body_attrs: StoredValue<Attrs>,
+    head: StoredValue<String>,
+    deduped_head: StoredValue<HashMap<String, String>>,
 }
 
 impl ShellCtx {
     #[must_use]
     pub fn new() -> Self {
-        Self::default()
+        Self {
+            html_attrs: StoredValue::new(Attrs::new()),
+            body_attrs: StoredValue::new(Attrs::new()),
+            head: StoredValue::new(String::new()),
+            deduped_head: StoredValue::new(HashMap::new()),
+        }
     }
 
     #[must_use]
     pub fn render(self, inner_body: &str) -> String {
-        let head = render_to_string(move || {
-            view! {
-                {self.head_els.borrow().clone().collect_view()}
-                {self.deduped_head_els.borrow().values().collect_view()}
-            }
-        });
+        let html_attrs = self.html_attrs.with_value(Attrs::render);
+        let body_attrs = self.body_attrs.with_value(Attrs::render);
+        let head = self.head.get_value();
+        let deduped_head = self
+            .deduped_head
+            .with_value(|deduped_head| deduped_head.values().cloned().collect::<String>());
 
         format!(
-            "<!DOCTYPE html><html {}><head>{}</head><body {}>{}</body></html>",
-            self.html_attrs.borrow().render(),
-            head,
-            self.body_attrs.borrow().render(),
+            "<!DOCTYPE html><html {html_attrs}><head>{head}{deduped_head}</head><body {body_attrs}>{}</body></html>",
             inner_body.trim(),
         )
+    }
+}
+
+impl Default for ShellCtx {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

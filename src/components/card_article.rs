@@ -2,7 +2,7 @@ use crate::{
     components::{icons::StrToIcon, markdown_render::MarkdownRender},
     models::article::Article,
 };
-use leptos::{component, view, CollectView, IntoView};
+use leptos::prelude::*;
 
 #[must_use]
 #[component]

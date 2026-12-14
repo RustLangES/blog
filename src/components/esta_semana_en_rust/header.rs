@@ -1,17 +1,17 @@
-use leptos::{component, create_signal, view, IntoView, SignalGet, SignalUpdate};
+use leptos::prelude::*;
 
 use crate::components::button_link::ButtonLink;
 
 #[must_use]
 #[component]
 pub fn Header() -> impl IntoView {
-    let (is_open, set_is_open) = create_signal(false);
+    let (is_open, set_is_open) = signal(false);
 
     view! {
         <header class="border-b border-b-black/20 bg-slate-900 text-white">
             <div class="container mx-auto px-4 flex items-center justify-between flex-col lg:flex-row">
                 <div class="flex justify-between w-full lg:w-auto">
-                    <a href="/" exact=true class="flex items-center gap-x-4">
+                    <a href="/" class="flex items-center gap-x-4">
                         <img
                             src="https://www.rust-lang.org/static/images/rust-logo-blk.svg"
                             class="max-h-20 rounded-full invert"

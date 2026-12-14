@@ -1,4 +1,4 @@
-use leptos::{component, view, IntoView};
+use leptos::prelude::*;
 
 use crate::{
     components::esta_semana_en_rust::{blog_content::BlogContent, layout::Layout},
