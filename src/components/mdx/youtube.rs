@@ -11,7 +11,7 @@ pub fn Youtube(video: String) -> impl IntoView {
                 height="315"
                 src=format!("https://www.youtube.com/embed/{video}?si=mvuVOHvxBTxYOujJ")
                 title="YouTube video player"
-                frameborder="0"
+                style="border: 0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowfullscreen
             ></iframe>

@@ -50,7 +50,7 @@ pub fn PreviousPageButton(page: Option<usize>) -> impl IntoView {
         <>
             <a
                 href=previous_page
-                class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded flex items-center justify-between gap-2"
+                class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded-[0.25rem] flex items-center justify-between gap-2"
             >
                 <StrToIcon v="next" class="fill-white rotate-180" size=16 />
                 "Pagina anterior"
@@ -69,7 +69,7 @@ pub fn NextPageButton(page: Option<usize>) -> impl IntoView {
         <>
             <a
                 href=link
-                class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded flex items-center justify-between gap-2"
+                class="bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded-[0.25rem] flex items-center justify-between gap-2"
             >
                 "Siguiente pagina"
                 <StrToIcon v="next" class="fill-white" size=16 />

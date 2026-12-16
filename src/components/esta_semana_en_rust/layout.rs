@@ -3,7 +3,7 @@ use leptos::prelude::*;
 
 use crate::{
     components::esta_semana_en_rust::header::Header,
-    meta::{Head, Html},
+    meta::{Head, Html, OgMeta},
 };
 
 fn get_year() -> i32 {
@@ -60,17 +60,6 @@ pub fn Layout(
                 }
                 "}
             </style>
-            <script type="module">
-                {"
-                const API = 'https://rust-lang-en-espanol-api.shuttleapp.rs';
-                let previous_domain = document.referrer || 'Undefined';
-                if (previous_domain != 'Undefined') { previous_domain = new URL(previous_domain).host; }
-                const urlParams = new URLSearchParams(window.location.search);
-                const fromParam = urlParams.get('from');
-                if (fromParam != null) previous_domain = fromParam;
-                await fetch(API + '/track/count?reference=' + previous_domain, { method: 'POST' });
-                "}
-            </script>
             <script type="text/javascript">
                 (function(c,l,a,r,i,t,y){
                     if ("localhost0.0.0.0::0192.168.0.1192.168.1.1".includes(document.location.hostname)) return;

@@ -74,7 +74,7 @@ pub fn Layout(
             }}
 
             <meta name="twitter:card" content="summary_large_image" />
-            <meta name="twitter:site" content="@rustlang" />
+            <meta name="twitter:site" content="@rust_lang_es" />
             <link rel="icon" href="https://rustlang-es.org/favicon.ico" />
             {if cfg!(debug_assertions) {
                 view! { <link rel="stylesheet" href="/output.css" /> }.into_any()
@@ -91,17 +91,6 @@ pub fn Layout(
                 }
                 "}
             </style>
-            <script type="module">
-                {"
-                const API = 'https://rust-lang-en-espanol-api.shuttleapp.rs';
-                const previous_domain = document.referrer || 'Undefined';
-                if (previous_domain != 'Undefined') { previous_domain = new URL(previous_domain).host; }
-                const urlParams = new URLSearchParams(window.location.search);
-                const fromParam = urlParams.get('from');
-                if (fromParam != null) previous_domain = fromParam;
-                await fetch(API + '/track/count?reference=' + previous_domain, { method: 'POST' });
-                "}
-            </script>
             <script type="text/javascript">
                 (function(c,l,a,r,i,t,y){
                     if ("localhost0.0.0.0::0192.168.0.1192.168.1.1".includes(document.location.hostname)) return;

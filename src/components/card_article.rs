@@ -26,7 +26,7 @@ pub fn CardArticle(article: Article, is_home: bool) -> impl IntoView {
                 </div>
                 <div class="flex justify-end items-end">
                     <a
-                        class="bg-orange-500 group/button hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded flex items-center justify-between gap-2"
+                        class="bg-orange-500 group/button hover:bg-orange-600 text-white font-semibold py-2 px-4 rounded-[0.25rem] flex items-center justify-between gap-2"
                         href=article_link
                     >
                         <span class="group-hover/button:underline">"Leer más"</span>
@@ -85,13 +85,11 @@ pub fn TagsList(tags: Option<Vec<String>>) -> impl IntoView {
 #[must_use]
 pub fn TagButton(tag: String) -> impl IntoView {
     let tag = tag.to_lowercase().replace(' ', "-");
+    let href = format!("/tags/{tag}.html");
 
     view! {
         <li class="inline-block text-sm font-bold text-orange-500 hover:text-orange-600">
-            <a
-                class="inline-block bg-white rounded-md p-1 drop-shadow-sm px-2"
-                href=format!("/tags/{}.html", tag)
-            >
+            <a class="inline-block bg-white rounded-[0.375rem] p-1 drop-shadow-xs px-2" href=href>
                 {tag}
             </a>
         </li>

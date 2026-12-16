@@ -28,7 +28,7 @@ use ssg::Ssg;
 use tokio::sync::RwLock;
 use utils::generate_feed_rss;
 
-use crate::pages::{article_page::ArticlePage, home::Homepage};
+use crate::pages::{article_page::ArticlePage, home::Homepage, new_home::NewHomepage};
 
 pub static ARTICLES: LazyLock<RwLock<Vec<Article>>> =
     LazyLock::new(|| RwLock::new(Vec::with_capacity(1010)));
@@ -75,15 +75,7 @@ fn copy_dir_all(src: impl AsRef<Path>, dst: impl AsRef<Path>) -> std::io::Result
 }
 
 async fn generate_homepage(ssg: &Ssg<'_>) -> Result<(), Box<dyn std::error::Error>> {
-    ssg.gen("index.html".to_owned(), || {
-        Homepage(HomepageProps {
-            articles: None,
-            show_featured: true,
-            page: None,
-            max_page: 0,
-        })
-    })
-    .await?;
+    ssg.gen("index.html".to_owned(), NewHomepage).await?;
 
     Ok(())
 }
