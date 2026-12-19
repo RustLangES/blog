@@ -11,10 +11,15 @@ use crate::models::article::Article;
 pub fn ArticleCard(
     article: Article,
     #[prop(optional)] featured: bool,
-    #[prop(optional)] cover: Option<&'static str>,
+    #[prop(optional)] cover: bool,
     #[prop(into, optional)] class: String,
 ) -> impl IntoView {
     let href = format!("/articles/{}.html", article.slug);
+    let image = if featured {
+        article.banner_or_default()
+    } else {
+        article.thumbnail_or_default()
+    };
     let date = article.date_string.unwrap_or_default();
     let tags = article.tags.unwrap_or_default();
 
@@ -26,15 +31,23 @@ pub fn ArticleCard(
     };
 
     view! {
-        <Card clickable=true class=format!("relative flex flex-col overflow-clip p-0 {class}")>
+        <Card
+            clickable=true
+            class=format!(
+                "relative flex flex-col overflow-clip p-0 {} {class}",
+                if cover { "lg:row-span-2" } else { "" },
+            )
+        >
             {cover
-                .map(|src| {
+                .then(|| {
                     view! {
                         <img
-                            src=src
-                            alt="Portada de Esta semana en RustLang ES"
+                            data-card-image=""
+                            src=image
+                            alt=format!("Portada de {title}")
                             width="510"
                             height="230"
+                            loading="lazy"
                             class="h-auto w-full border-b border-black"
                         />
                     }
@@ -46,11 +59,15 @@ pub fn ArticleCard(
                 <div class="flex items-start justify-between gap-4">
                     <div class="flex flex-col gap-1">
                         <h3 class="text-h4">
-                            <a href=href class="after:absolute after:inset-0">
+                            <a data-card-title="" href=href class="after:absolute after:inset-0">
                                 {title}
                             </a>
                         </h3>
-                        <time datetime=article.date.to_string() class="text-caption">
+                        <time
+                            data-card-date=""
+                            datetime=article.date.to_string()
+                            class="text-caption"
+                        >
                             {date.trim().to_string()}
                         </time>
                     </div>
@@ -62,12 +79,13 @@ pub fn ArticleCard(
                                     label=number.to_string()
                                     variant=ChipVariant::Numeric
                                     class="shrink-0"
+                                    {..}
+                                    data-card-number=""
                                 />
                             }
                         })}
-                </div>
-                <p class="line-clamp-3 text-paragraph-1">{article.description}</p>
-                <ul class="relative z-10 mt-auto flex flex-wrap gap-2">
+                </div> <p data-card-description="" class="line-clamp-3 text-paragraph-1">{article.description}</p>
+                <ul data-card-tags="" class="relative z-10 mt-auto flex flex-wrap gap-2">
                     {tags
                         .into_iter()
                         .map(|tag| {
