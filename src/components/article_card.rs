@@ -39,9 +39,10 @@ pub fn ArticleCard(
                         />
                     }
                 })}
-            
+
             <div class="flex flex-1 flex-col gap-4 p-4">
-                {featured.then(|| view! { <Chip label="Destacado" variant=ChipVariant::Featured /> })}
+                {featured
+                    .then(|| view! { <Chip label="Destacado" variant=ChipVariant::Featured /> })}
                 <div class="flex items-start justify-between gap-4">
                     <div class="flex flex-col gap-1">
                         <h3 class="text-h4">
@@ -70,7 +71,10 @@ pub fn ArticleCard(
                     {tags
                         .into_iter()
                         .map(|tag| {
-                            let href = format!("/tags/{}.html", tag.to_lowercase().replace(' ', "-"));
+                            let href = format!(
+                                "/tags/{}.html",
+                                tag.to_lowercase().replace(' ', "-"),
+                            );
                             view! {
                                 <li>
                                     <a href=href>

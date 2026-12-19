@@ -22,7 +22,7 @@ pub fn NewHomepage(articles: Vec<Article>) -> impl IntoView {
             this_week = Some(article);
         } else if !is_announcement && !is_this_week && featured.len() < 2 {
             featured.push(article);
-        } else if latest.len() < 6 {
+        } else if latest.len() < 5 {
             latest.push(article);
         }
     }
@@ -44,7 +44,6 @@ pub fn NewHomepage(articles: Vec<Article>) -> impl IntoView {
                             />
                         }
                     })}
-
                 <section class="flex flex-col gap-6">
                     <div class="flex flex-col gap-2">
                         <h2 class="text-center text-h2">"Artículos"</h2>
@@ -69,14 +68,14 @@ pub fn NewHomepage(articles: Vec<Article>) -> impl IntoView {
                             .collect_view()}
                     </div>
                 </section>
-
                 <section class="flex flex-col gap-6">
                     <h2 class="text-paragraph-1">"Todos"</h2>
                     <div class="grid gap-6 lg:grid-flow-row-dense lg:grid-cols-2">
                         {latest
                             .into_iter()
-                            .map(|article| {
-                                if article.number_of_week.is_some() {
+                            .enumerate()
+                            .map(|(index, article)| {
+                                if index == 1 && article.number_of_week.is_some() {
                                     view! {
                                         <ArticleCard
                                             article
