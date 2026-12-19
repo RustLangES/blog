@@ -9,6 +9,7 @@ pub mod ssg;
 pub mod utils;
 
 use std::{
+    collections::BTreeSet,
     fs::{self, ReadDir},
     path::Path,
     sync::LazyLock,
@@ -28,7 +29,11 @@ use ssg::Ssg;
 use tokio::sync::RwLock;
 use utils::generate_feed_rss;
 
-use crate::pages::{article_page::ArticlePage, home::Homepage, new_home::NewHomepage};
+use crate::pages::{
+    article_page::ArticlePage,
+    home::Homepage,
+    new_home::{NewHomepage, NewHomepageProps},
+};
 
 pub static ARTICLES: LazyLock<RwLock<Vec<Article>>> =
     LazyLock::new(|| RwLock::new(Vec::with_capacity(1010)));
@@ -48,7 +53,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // generate the pages
     (
-        generate_homepage(&ssg),
+        generate_homepage(articles.clone(), &ssg),
         generate_post_pages(articles.clone(), &ssg),
         generate_pages(articles.clone(), &ssg),
         generate_esta_semana_en_rust(articles.clone(), &ssg),
@@ -74,8 +79,14 @@ fn copy_dir_all(src: impl AsRef<Path>, dst: impl AsRef<Path>) -> std::io::Result
     Ok(())
 }
 
-async fn generate_homepage(ssg: &Ssg<'_>) -> Result<(), Box<dyn std::error::Error>> {
-    ssg.gen("index.html".to_owned(), NewHomepage).await?;
+async fn generate_homepage(
+    articles: Vec<Article>,
+    ssg: &Ssg<'_>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    ssg.gen("index.html".to_owned(), || {
+        NewHomepage(NewHomepageProps { articles })
+    })
+    .await?;
 
     Ok(())
 }
@@ -155,34 +166,30 @@ async fn generate_tag_pages(
 ) -> Result<(), Box<dyn std::error::Error>> {
     tokio::fs::create_dir_all("./out/blog/tags").await?;
 
-    let tags = articles
+    let unique_tags = articles
         .iter()
-        .filter_map(|article| article.tags.clone())
+        .filter_map(|article| article.tags.as_ref())
         .flatten()
-        .map(|tag| {
-            let articles_to_show = articles
-                .clone()
-                .into_iter()
-                .filter(|article| {
-                    if let Some(tags) = article.tags.clone() {
-                        tags.contains(&tag)
-                    } else {
-                        false
-                    }
-                })
-                .collect::<Vec<Article>>();
+        .collect::<BTreeSet<&String>>();
 
-            let tag = tag.to_lowercase().replace(' ', "-");
+    let tags = unique_tags.into_iter().map(|tag| {
+        let articles_to_show = articles
+            .iter()
+            .filter(|article| article.tags.as_ref().is_some_and(|tags| tags.contains(tag)))
+            .cloned()
+            .collect::<Vec<Article>>();
 
-            ssg.gen(format!("tags/{tag}.html"), || {
-                Homepage(HomepageProps {
-                    articles: Some(articles_to_show),
-                    show_featured: false,
-                    page: None,
-                    max_page: 0,
-                })
+        let tag = tag.to_lowercase().replace(' ', "-");
+
+        ssg.gen(format!("tags/{tag}.html"), || {
+            Homepage(HomepageProps {
+                articles: Some(articles_to_show),
+                show_featured: false,
+                page: None,
+                max_page: 0,
             })
-        });
+        })
+    });
 
     join_all(tags).await;
 

@@ -22,3 +22,9 @@ rustlanges-components = { path = "../design-system-components", features = [
 
 [dev-dependencies]
 rusty-hook = "0.11.2"
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev]
+debug = "line-tables-only"

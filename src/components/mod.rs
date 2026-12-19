@@ -1,3 +1,4 @@
+pub mod article_card;
 pub mod blog_content;
 pub mod button_link;
 pub mod pagination_buttons;

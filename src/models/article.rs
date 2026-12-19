@@ -198,4 +198,10 @@ impl Article {
             false
         }
     }
+
+    pub fn has_tag(&self, tag: &str) -> bool {
+        self.tags
+            .as_ref()
+            .is_some_and(|tags| tags.iter().any(|article_tag| article_tag == tag))
+    }
 }
