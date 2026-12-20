@@ -22,7 +22,6 @@ use gray_matter::{engine::YAML, Matter};
 use models::article::Article;
 
 use pages::{
-    article_page::ArticlePageProps,
     esta_semana_en_rust::{EstaSemanaEnRust, EstaSemanaEnRustProps},
     home::HomepageProps,
 };
@@ -32,8 +31,8 @@ use utils::generate_feed_rss;
 
 use crate::data::{articles_json::articles_json, page_count::page_count};
 use crate::pages::{
-    article_page::ArticlePage,
     home::Homepage,
+    new_article_page::{NewArticlePage, NewArticlePageProps},
     new_home::{NewHomepage, NewHomepageProps},
 };
 
@@ -154,17 +153,24 @@ async fn generate_post_pages(
         None,
     );
 
-    let generate_articles = articles.into_iter().map(|article| {
-        if article.number_of_week.is_none() {
-            ssg.gen(format!("articles/{}.html", article.slug), move || {
-                ArticlePage(ArticlePageProps { article })
-            })
+    let mut generate_articles = Vec::new();
+    for (index, article) in articles.iter().enumerate() {
+        let article = article.clone();
+        let previous = articles.get(index + 1).cloned();
+        let next = if index > 0 {
+            articles.get(index - 1).cloned()
         } else {
-            panic!(
-                "articles with number_of_week should be generated in generate_esta_semana_en_rust"
-            )
-        }
-    });
+            None
+        };
+
+        generate_articles.push(ssg.gen(format!("articles/{}.html", article.slug), move || {
+            NewArticlePage(NewArticlePageProps {
+                article,
+                previous,
+                next,
+            })
+        }));
+    }
 
     join_all(generate_articles).await;
 

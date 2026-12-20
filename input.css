@@ -528,3 +528,47 @@
 .nav-item:hover:after {
   @apply  scale-x-100;
 }
+
+/* New article styles ✨✨✨ */
+.article-content {
+  @apply prose max-w-none text-neutral-950 dark:prose-invert dark:text-light;
+  @apply prose-headings:scroll-mt-6 prose-headings:font-semibold;
+  @apply prose-a:text-secondary-600 dark:prose-a:text-primary-400;
+  @apply prose-strong:text-current;
+  @apply prose-blockquote:border-primary-500 prose-blockquote:text-current;
+  @apply prose-img:rounded-xl prose-img:border prose-img:border-black;
+}
+
+.article-content :where(h1, h2, h3, h4, h5, h6) > a.anchor {
+  @apply text-current no-underline hover:underline;
+}
+
+.article-content :not(pre) > code {
+  @apply rounded-md bg-neutral-100 px-1.5 py-0.5 font-normal before:content-none after:content-none dark:bg-neutral-900;
+}
+
+.article-content .code-block {
+  @apply my-6 overflow-hidden rounded-xl border border-black shadow-brutal;
+}
+
+.article-content .code-block pre {
+  @apply m-0 overflow-x-auto rounded-none bg-neutral-950 p-4 text-light;
+}
+
+/* idk but femark extract the content with this classes https://docs.rs/femark/latest/src/femark/parser.rs.html#23-39 */
+.table-of-contents {
+  @apply flex flex-col gap-2;
+}
+
+.table-of-contents a {
+  @apply text-sm transition hover:text-primary-600 dark:hover:text-primary-300;
+}
+
+.table-of-contents .level-3,
+.table-of-contents .level-4 {
+  @apply pl-4;
+}
+
+.article-content > :first-child {
+  @apply mt-0;
+}

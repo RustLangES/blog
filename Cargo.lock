@@ -1900,6 +1900,7 @@ name = "rust-lang-es-blog"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "femark",
  "futures",
  "futures-concurrency",
  "gray_matter",

@@ -1,4 +1,7 @@
 pub mod article_card;
+pub mod article_hero;
+pub mod author_card;
+pub mod author_socials;
 pub mod blog_content;
 pub mod button_link;
 pub mod pagination_buttons;
