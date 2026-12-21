@@ -10,7 +10,6 @@ pub mod ssg;
 pub mod utils;
 
 use std::{
-    collections::BTreeSet,
     fs::{self, ReadDir},
     path::Path,
     sync::LazyLock,
@@ -21,16 +20,15 @@ use futures_concurrency::prelude::*;
 use gray_matter::{engine::YAML, Matter};
 use models::article::Article;
 
-use pages::home::HomepageProps;
 use ssg::Ssg;
 use tokio::sync::RwLock;
 use utils::generate_feed_rss;
 
-use crate::data::{articles_json::articles_json, page_count::page_count};
+use crate::data::{articles_json::articles_json, page_count::page_count, unique_tags::unique_tags};
 use crate::pages::{
-    home::Homepage,
     new_article_page::{NewArticlePage, NewArticlePageProps},
     new_home::{NewHomepage, NewHomepageProps},
+    new_tag_page::{NewTagPage, NewTagPageProps},
 };
 
 pub static ARTICLES: LazyLock<RwLock<Vec<Article>>> =
@@ -173,34 +171,50 @@ async fn generate_tag_pages(
     articles: Vec<Article>,
     ssg: &Ssg<'_>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    tokio::fs::create_dir_all("./out/blog/tags").await?;
+    let tags = unique_tags(&articles);
 
-    let unique_tags = articles
-        .iter()
-        .filter_map(|article| article.tags.as_ref())
-        .flatten()
-        .collect::<BTreeSet<&String>>();
+    let mut generate_tags = Vec::new();
+    for tag in &tags {
+        let slug = tag.to_lowercase().replace(' ', "-");
 
-    let tags = unique_tags.into_iter().map(|tag| {
-        let articles_to_show = articles
-            .iter()
-            .filter(|article| article.tags.as_ref().is_some_and(|tags| tags.contains(tag)))
-            .cloned()
-            .collect::<Vec<Article>>();
+        let mut tag_articles: Vec<Article> = Vec::new();
+        for article in &articles {
+            if article.has_tag(tag) {
+                tag_articles.push(article.clone());
+            }
+        }
 
-        let tag = tag.to_lowercase().replace(' ', "-");
+        // This is for the pagination, the first page is the base but if we interact
+        // with the next page button we need to fetch the json and show that
+        // statically for the crawlers
+        let pages = tag_articles.len().div_ceil(10);
+        if pages > 1 {
+            tokio::fs::create_dir_all(format!("./out/blog/tags/{slug}/pages")).await?;
+        }
 
-        ssg.gen(format!("tags/{tag}.html"), || {
-            Homepage(HomepageProps {
-                articles: Some(articles_to_show),
-                show_featured: false,
-                page: None,
-                max_page: 0,
-            })
-        })
-    });
+        for page in 1..=pages {
+            let path = if page == 1 {
+                format!("tags/{slug}.html")
+            } else {
+                format!("tags/{slug}/pages/{page}.html")
+            };
+            let tag = tag.clone();
+            let articles = tag_articles.clone();
+            let tags = tags.clone();
+            generate_tags.push(ssg.gen(path, move || {
+                NewTagPage(NewTagPageProps {
+                    tag,
+                    articles,
+                    tags,
+                    page,
+                })
+            }));
+        }
+    }
 
-    join_all(tags).await;
+    for result in join_all(generate_tags).await {
+        result?;
+    }
 
     Ok(())
 }
