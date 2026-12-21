@@ -84,8 +84,9 @@ pub fn ArticleCard(
                                 />
                             }
                         })}
-                </div> <p data-card-description="" class="line-clamp-3 text-paragraph-1">{article.description}</p>
-                <ul data-card-tags="" class="relative z-10 mt-auto flex flex-wrap gap-2">
+                </div> <p data-card-description="" class="line-clamp-3 text-paragraph-1">
+                    {article.description}
+                </p> <ul data-card-tags="" class="relative z-10 mt-auto flex flex-wrap gap-2">
                     {tags
                         .into_iter()
                         .map(|tag| {

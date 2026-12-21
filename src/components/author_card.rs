@@ -26,8 +26,7 @@ pub fn AuthorCard(
                                 class="size-18 shrink-0 rounded-full border border-black"
                             />
                         }
-                    })}
-                <div class="flex flex-col">
+                    })} <div class="flex flex-col">
                     <span class="text-paragraph-2">"Escrito por"</span>
                     <span class="text-h4">{name}</span>
                     {github_user

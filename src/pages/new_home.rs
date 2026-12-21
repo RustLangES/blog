@@ -72,7 +72,9 @@ pub fn NewHomepage(articles: Vec<Article>, page: usize) -> impl IntoView {
                     </div>
                     <div class="grid gap-6 lg:grid-cols-2">
                         {this_week
-                            .map(|article| view! { <ArticleCard article featured=true cover=true /> })}
+                            .map(|article| {
+                                view! { <ArticleCard article featured=true cover=true /> }
+                            })}
                         {featured
                             .into_iter()
                             .map(|article| view! { <ArticleCard article featured=true /> })
