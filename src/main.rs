@@ -21,10 +21,7 @@ use futures_concurrency::prelude::*;
 use gray_matter::{engine::YAML, Matter};
 use models::article::Article;
 
-use pages::{
-    esta_semana_en_rust::{EstaSemanaEnRust, EstaSemanaEnRustProps},
-    home::HomepageProps,
-};
+use pages::home::HomepageProps;
 use ssg::Ssg;
 use tokio::sync::RwLock;
 use utils::generate_feed_rss;
@@ -118,27 +115,13 @@ async fn generate_esta_semana_en_rust(
         Some("tags/esta-semana-en-rust.html"),
     );
 
-    let generate_articles = articles.into_iter().map(|article| {
-        if article.number_of_week.is_some() {
-            ssg.gen(format!("articles/{}.html", article.slug), || {
-                EstaSemanaEnRust(EstaSemanaEnRustProps { article })
-            })
-        } else {
-            panic!("articles without number_of_week should be generated in generate_post_pages")
-        }
-    });
-
-    join_all(generate_articles).await;
-
-    Ok(())
+    generate_article_pages(articles, ssg).await
 }
 
 async fn generate_post_pages(
     articles: Vec<Article>,
     ssg: &Ssg<'_>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    tokio::fs::create_dir_all("./out/blog/articles").await?;
-
     let articles = articles
         .clone()
         .into_iter()
@@ -152,6 +135,15 @@ async fn generate_post_pages(
         "Enterate del mejor contenido en Español sobre Rust",
         None,
     );
+
+    generate_article_pages(articles, ssg).await
+}
+
+async fn generate_article_pages(
+    articles: Vec<Article>,
+    ssg: &Ssg<'_>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    tokio::fs::create_dir_all("./out/blog/articles").await?;
 
     let mut generate_articles = Vec::new();
     for (index, article) in articles.iter().enumerate() {

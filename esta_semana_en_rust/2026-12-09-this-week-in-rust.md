@@ -220,7 +220,7 @@ que están tomando una decisión. Expresa tus opiniones ahora.
 
 ##### [Rust](https://github.com/rust-lang/rust/issues?q=is%3Aopen%20label%3Afinal-comment-period%20sort%3Aupdated-desc%20state%3Aopen)
 * [std: Mapeo 'ENOPROTOOPT' y 'WSAENOPROTOOPT' a 'No soportado' en lugar de 'Sin Categorizar'](https://github.com/rust-lang/rust/pull/167295)
-* [implementa 'PartialEq<VecDeque<U>>' para 'Vec<T>', '&[T]', '&mut [T]', '[T; N]', '&[T; N]' y '&mut [T; N]'](https://github.com/rust-lang/rust/pull/163753)
+* [implementa `PartialEq<VecDeque<U>>` para `Vec<T>`, `&[T]`, `&mut [T]`, `[T; N]`, `&[T; N]` y `&mut [T; N]`](https://github.com/rust-lang/rust/pull/163753)
 * [Documento que indica que SocketAddrV6 flowinfo depende del sistema operativo](https://github.com/rust-lang/rust/pull/166789)
 * [Corregir Command::spawn, Command::status y Command::exec que devolven el error InvalidInput cuando se añadió un env con byte nul interior y luego se eliminó/borró](https://github.com/rust-lang/rust/pull/165447)
 * [Problema de seguimiento para 'OnceCell/Lock::get_mut_or_init'](https://github.com/rust-lang/rust/issues/121641)

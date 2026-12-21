@@ -62,6 +62,11 @@ pub fn NewArticlePage(
     let tags = article.tags.clone().unwrap_or_default();
     let social = article.social.clone().unwrap_or_default();
 
+    let heading = match article.number_of_week {
+        Some(number) => article.title.replace(&format!(" #{number}"), ""),
+        Option::None => article.title.clone(),
+    };
+
     let author = article
         .author
         .clone()
@@ -100,7 +105,7 @@ pub fn NewArticlePage(
 
                 <header class="mt-4 flex flex-col gap-4">
                     <div class="flex items-start justify-between gap-4">
-                        <h1 class="text-h3">{article.title.clone()}</h1>
+                        <h1 class="text-h3">{heading}</h1>
                         {article
                             .number_of_week
                             .map(|number| {
@@ -246,7 +251,7 @@ pub fn NewArticlePage(
                     </article>
 
                     <aside class="hidden lg:block">
-                        <div class="sticky top-6 flex flex-col gap-8">
+                        <div class="sticky top-6 flex max-h-[calc(100vh-3rem)] flex-col gap-8 overflow-y-auto pr-1 pb-1">
                             {toc
                                 .map(|toc| {
                                     view! {
