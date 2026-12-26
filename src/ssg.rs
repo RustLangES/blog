@@ -1,7 +1,7 @@
 use std::path::Path;
 use tokio::fs;
 
-use leptos::{provide_context, IntoView};
+use leptos::prelude::*;
 
 use crate::render;
 
@@ -24,14 +24,13 @@ impl<'a> Ssg<'a> {
     ) -> Result<(), Box<dyn std::error::Error>>
     where
         F: FnOnce() -> V + 'static,
-        V: IntoView,
+        V: IntoView + 'static,
     {
         // SsgContext will be available to all components in the view
         let ssg_ctx = SsgContext { path: path.clone() };
 
         // Render the view to a string
-        let res =
-            render::render(move || view().into_view(), move || provide_context(ssg_ctx)).await;
+        let res = render::render(view, move || provide_context(ssg_ctx));
 
         // Write the string to a file
         let out_file = self.out_dir.join(path);

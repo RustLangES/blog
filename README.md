@@ -55,7 +55,7 @@ Pasos:
 # Instalar Linter 
 - cargo install leptosfmt
 
-- cargo watch -x run --shell "npx tailwindcss -i ./input.css -o ./out/output.css && cargo run"
+- cargo watch -s "npx tailwindcss -i ./input.css -o ./out/output.css" -x run
 
 # lanzar un servidor web provicional con python3
 - python3 -m http.server -d out

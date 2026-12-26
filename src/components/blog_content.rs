@@ -10,7 +10,7 @@ use crate::{
     },
     models::article::Article,
 };
-use leptos::{component, view, IntoView};
+use leptos::prelude::*;
 use leptos_mdx::mdx::{Components, Mdx, MdxComponentProps};
 
 #[component]
@@ -101,12 +101,14 @@ pub fn BlogContent(
                                     ></div>
                                 </>
                             }
+                                .into_any()
                         } else {
                             view! {
                                 <>
                                     <Mdx source=article.content components=components />
                                 </>
                             }
+                                .into_any()
                         }}
 
                     </div>
@@ -147,8 +149,9 @@ pub fn ArticleHeader(
                                 />
                             </>
                         }
+                            .into_any()
                     } else {
-                        view! { <></> }
+                        ().into_any()
                     }}
                     {if has_author {
                         view! {
@@ -156,8 +159,9 @@ pub fn ArticleHeader(
                                 <span class="font-semibold m-2">{author}</span>
                             </>
                         }
+                            .into_any()
                     } else {
-                        view! { <></> }
+                        ().into_any()
                     }}
                     {if tags.is_empty() {
                         view! {
@@ -165,19 +169,21 @@ pub fn ArticleHeader(
                                 <span>"habla sobre:"</span>
                             </>
                         }
+                            .into_any()
                     } else {
-                        view! { <></> }
+                        ().into_any()
                     }}
                     {tags
                         .iter()
                         .map(|tag| {
                             let tag = tag.to_lowercase().replace(' ', "-");
+                            let href = format!("/tags/{tag}.html");
                             view! {
                                 <a
-                                    class="p-1 m-1 border-2  rounded-full
-                                    text-sm font-bold text-orange-500 hover:text-orange-600 bg-white drop-shadow-sm
+                                    class="p-1 m-1 border-2 border-gray-200 rounded-full
+                                    text-sm font-bold text-orange-500 hover:text-orange-600 bg-white drop-shadow-xs
                                     "
-                                    href=format!("/tags/{}.html", tag)
+                                    href=href
                                 >
                                     {tag}
                                 </a>
@@ -186,20 +192,21 @@ pub fn ArticleHeader(
                         .collect::<Vec<_>>()}
                     <div class="flex flex-row flex-wrap items-center gap-2">
                         {if social.is_empty() {
-                            view! { <></> }
+                            ().into_any()
                         } else {
                             view! {
                                 <>
                                     <hr class="h-[0.875rem] w-px bg-gray-700 border-0" />
                                 </>
                             }
+                                .into_any()
                         }}
                         {social
-                            .iter()
+                            .into_iter()
                             .map(|(net, url)| {
                                 view! {
                                     <a target="_blank" href=url>
-                                        <StrToIcon v=net.to_string() size=15 />
+                                        <StrToIcon v=net size=15 />
                                     </a>
                                 }
                             })

@@ -26,14 +26,21 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           submodules: "recursive"
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            .
+            preview_generator
       - name: Build
-        run: npm i && npx tailwindcss -i ./input.css -o ./out/blog/output.css && RUST_BACKTRACE=1 cargo run --release
+        run: |
+          npm ci
+          npx tailwindcss -i ./input.css -o ./out/blog/output.css --minify
+          RUST_BACKTRACE=1 cargo run --release
       - name: Generate Previews
         run: |
           cd preview_generator

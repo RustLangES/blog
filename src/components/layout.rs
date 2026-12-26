@@ -1,9 +1,9 @@
 use chrono::Datelike;
-use leptos::{component, view, Children, IntoView};
+use leptos::prelude::*;
 
 use crate::{
     components::Header,
-    meta::{Head, Html},
+    meta::{Head, Html, OgMeta, ThemeColor},
 };
 
 fn get_year() -> i32 {
@@ -30,54 +30,57 @@ pub fn Layout(
             <meta charset="utf-8" />
             <title>{title.clone()}</title>
             <meta name="viewport" content="width=device-width, initial-scale=1" />
-            <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fed7aa" />
-            <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#181811" />
-            <meta property="og:title" content=title.clone() />
+            <ThemeColor media="(prefers-color-scheme: light)" content="#fed7aa" />
+            <ThemeColor media="(prefers-color-scheme: dark)" content="#181811" />
+            <OgMeta property="og:title" content=title.clone() />
             <meta name="description" content=description.clone() />
-            <meta property="og:description" content=description.clone() />
-            <meta
+            <OgMeta property="og:description" content=description.clone() />
+            <OgMeta
                 property="og:site_name"
                 content=format!("Blog de Rust Lang en Español {}", get_year())
             />
-            <meta property="og:url" content="https://rustlang-es.org" />
+            <OgMeta property="og:url" content="https://rustlang-es.org" />
 
             {if is_home {
                 view! {
                     <>
                         <link rel="canonical" href="https://blog.rustlang-es.org" />
-                        <meta
+                        <OgMeta
                             property="og:image"
                             content=format!("https://rustlang-es.org/{slug}")
                         />
-                        <meta
+                        <OgMeta
                             property="twitter:image"
                             content=format!("https://rustlang-es.org/{slug}")
                         />
                     </>
                 }
+                    .into_any()
             } else {
                 view! {
                     <>
                         <link rel="canonical" href=format!("https://blog.rustlang-es.org/{slug}") />
-                        <meta
+                        <OgMeta
                             property="og:image"
                             content=format!("https://blog.rustlang-es.org/{slug}.png")
                         />
-                        <meta
+                        <OgMeta
                             property="twitter:image"
                             content=format!("https://blog.rustlang-es.org/{slug}.png")
                         />
                     </>
                 }
+                    .into_any()
             }}
 
             <meta name="twitter:card" content="summary_large_image" />
-            <meta name="twitter:site" content="@rustlang" />
+            <meta name="twitter:site" content="@rust_lang_es" />
             <link rel="icon" href="https://rustlang-es.org/favicon.ico" />
             {if cfg!(debug_assertions) {
-                view! { <link rel="stylesheet" href="/output.css" /> }
+                view! { <link rel="stylesheet" href="/output.css" /> }.into_any()
             } else {
                 view! { <link rel="stylesheet" href="https://blog.rustlang-es.org/output.css" /> }
+                    .into_any()
             }}
 
             <style>
@@ -88,17 +91,6 @@ pub fn Layout(
                 }
                 "}
             </style>
-            <script type="module">
-                {"
-                const API = 'https://rust-lang-en-espanol-api.shuttleapp.rs';
-                const previous_domain = document.referrer || 'Undefined';
-                if (previous_domain != 'Undefined') { previous_domain = new URL(previous_domain).host; }
-                const urlParams = new URLSearchParams(window.location.search);
-                const fromParam = urlParams.get('from');
-                if (fromParam != null) previous_domain = fromParam;
-                await fetch(API + '/track/count?reference=' + previous_domain, { method: 'POST' });
-                "}
-            </script>
             <script type="text/javascript">
                 (function(c,l,a,r,i,t,y){
                     if ("localhost0.0.0.0::0192.168.0.1192.168.1.1".includes(document.location.hostname)) return;

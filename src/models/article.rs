@@ -33,6 +33,10 @@ pub struct Article {
     pub social: Option<HashMap<String, String>>,
     #[serde(default)]
     pub devto: bool,
+    #[serde(default)]
+    pub thumbnail: Option<String>,
+    #[serde(default)]
+    pub banner: Option<String>,
 }
 
 fn string_to_naive_date<'de, D>(de: D) -> Result<NaiveDate, D::Error>
@@ -197,5 +201,23 @@ impl Article {
         } else {
             false
         }
+    }
+
+    pub fn has_tag(&self, tag: &str) -> bool {
+        self.tags
+            .as_ref()
+            .is_some_and(|tags| tags.iter().any(|article_tag| article_tag == tag))
+    }
+
+    pub fn thumbnail_or_default(&self) -> String {
+        self.thumbnail
+            .clone()
+            .unwrap_or("/assets/new/images/esta-semana-light.png".to_string())
+    }
+
+    pub fn banner_or_default(&self) -> String {
+        self.banner
+            .clone()
+            .unwrap_or("/assets/new/images/esta-semana-orange.png".to_string())
     }
 }

@@ -1,14 +1,12 @@
 use crate::{
-    async_component::Async,
     components::{
-        card_article::CardArticle, feature_articles::featured_articles, layout::Layout,
-        pagination_buttons::PaginationButtons,
+        card_article::CardArticle, layout::Layout, pagination_buttons::PaginationButtons,
     },
     models::article::Article,
     ARTICLES,
 };
 use futures::executor::block_on;
-use leptos::{component, view, CollectView, IntoView};
+use leptos::prelude::*;
 
 async fn fetch_articles() -> Vec<Article> {
     ARTICLES.read().await.clone()
@@ -37,12 +35,6 @@ pub fn Homepage(
             <p class="text-xl mb-3">
                 "Revisa que esta pasando en la comunidad de Rust Lang en Español."
             </p>
-            {if show_featured {
-                view! { <Async view=featured_articles /> }
-            } else {
-                view! { <></> }.into_view()
-            }}
-
             <div class="flex w-full flex-row flex-1 items-center mt-6">
                 <div class="w-[50%] flex flex-row items-center">
                     <h1 class="font-semibold font-work-sans text-3xl text-center lg:text-left my-4">

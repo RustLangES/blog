@@ -1,5 +1,7 @@
-pub mod async_component;
+#![recursion_limit = "256"]
+
 pub mod components;
+pub mod data;
 pub mod meta;
 pub mod models;
 pub mod pages;
@@ -18,16 +20,16 @@ use futures_concurrency::prelude::*;
 use gray_matter::{engine::YAML, Matter};
 use models::article::Article;
 
-use pages::{
-    article_page::ArticlePageProps,
-    esta_semana_en_rust::{EstaSemanaEnRust, EstaSemanaEnRustProps},
-    home::HomepageProps,
-};
 use ssg::Ssg;
 use tokio::sync::RwLock;
 use utils::generate_feed_rss;
 
-use crate::pages::{article_page::ArticlePage, home::Homepage};
+use crate::data::{articles_json::articles_json, page_count::page_count, unique_tags::unique_tags};
+use crate::pages::{
+    new_article_page::{NewArticlePage, NewArticlePageProps},
+    new_home::{NewHomepage, NewHomepageProps},
+    new_tag_page::{NewTagPage, NewTagPageProps},
+};
 
 pub static ARTICLES: LazyLock<RwLock<Vec<Article>>> =
     LazyLock::new(|| RwLock::new(Vec::with_capacity(1010)));
@@ -42,14 +44,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     copy_dir_all("./assets", "./out/blog/assets").expect("Cannot copy 'assets' folder");
+    copy_dir_all("./src/scripts/articles", "./out/blog/scripts/articles")
+        .expect("Cannot copy 'scripts/articles' folder");
 
     let ssg = Ssg::new(out);
 
     // generate the pages
     (
-        generate_homepage(&ssg),
-        generate_post_pages(articles.clone(), &ssg),
+        generate_homepage(articles.clone(), &ssg),
         generate_pages(articles.clone(), &ssg),
+        generate_articles_json(articles.clone()),
+        generate_post_pages(articles.clone(), &ssg),
         generate_esta_semana_en_rust(articles.clone(), &ssg),
         generate_tag_pages(articles.clone(), &ssg),
     )
@@ -73,16 +78,20 @@ fn copy_dir_all(src: impl AsRef<Path>, dst: impl AsRef<Path>) -> std::io::Result
     Ok(())
 }
 
-async fn generate_homepage(ssg: &Ssg<'_>) -> Result<(), Box<dyn std::error::Error>> {
-    ssg.gen("index.html".to_owned(), || {
-        Homepage(HomepageProps {
-            articles: None,
-            show_featured: true,
-            page: None,
-            max_page: 0,
-        })
+async fn generate_homepage(
+    articles: Vec<Article>,
+    ssg: &Ssg<'_>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    ssg.gen("index.html".to_owned(), move || {
+        NewHomepage(NewHomepageProps { articles, page: 1 })
     })
     .await?;
+
+    Ok(())
+}
+
+async fn generate_articles_json(articles: Vec<Article>) -> Result<(), Box<dyn std::error::Error>> {
+    tokio::fs::write("./out/blog/articles.json", articles_json(&articles)?).await?;
 
     Ok(())
 }
@@ -104,27 +113,13 @@ async fn generate_esta_semana_en_rust(
         Some("tags/esta-semana-en-rust.html"),
     );
 
-    let generate_articles = articles.into_iter().map(|article| {
-        if article.number_of_week.is_some() {
-            ssg.gen(format!("articles/{}.html", article.slug), || {
-                EstaSemanaEnRust(EstaSemanaEnRustProps { article })
-            })
-        } else {
-            panic!("articles without number_of_week should be generated in generate_post_pages")
-        }
-    });
-
-    join_all(generate_articles).await;
-
-    Ok(())
+    generate_article_pages(articles, ssg).await
 }
 
 async fn generate_post_pages(
     articles: Vec<Article>,
     ssg: &Ssg<'_>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    tokio::fs::create_dir_all("./out/blog/articles").await?;
-
     let articles = articles
         .clone()
         .into_iter()
@@ -139,17 +134,33 @@ async fn generate_post_pages(
         None,
     );
 
-    let generate_articles = articles.into_iter().map(|article| {
-        if article.number_of_week.is_none() {
-            ssg.gen(format!("articles/{}.html", article.slug), move || {
-                ArticlePage(ArticlePageProps { article })
-            })
+    generate_article_pages(articles, ssg).await
+}
+
+async fn generate_article_pages(
+    articles: Vec<Article>,
+    ssg: &Ssg<'_>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    tokio::fs::create_dir_all("./out/blog/articles").await?;
+
+    let mut generate_articles = Vec::new();
+    for (index, article) in articles.iter().enumerate() {
+        let article = article.clone();
+        let previous = articles.get(index + 1).cloned();
+        let next = if index > 0 {
+            articles.get(index - 1).cloned()
         } else {
-            panic!(
-                "articles with number_of_week should be generated in generate_esta_semana_en_rust"
-            )
-        }
-    });
+            None
+        };
+
+        generate_articles.push(ssg.gen(format!("articles/{}.html", article.slug), move || {
+            NewArticlePage(NewArticlePageProps {
+                article,
+                previous,
+                next,
+            })
+        }));
+    }
 
     join_all(generate_articles).await;
 
@@ -160,38 +171,50 @@ async fn generate_tag_pages(
     articles: Vec<Article>,
     ssg: &Ssg<'_>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    tokio::fs::create_dir_all("./out/blog/tags").await?;
+    let tags = unique_tags(&articles);
 
-    let tags = articles
-        .iter()
-        .filter_map(|article| article.tags.clone())
-        .flatten()
-        .map(|tag| {
-            let articles_to_show = articles
-                .clone()
-                .into_iter()
-                .filter(|article| {
-                    if let Some(tags) = article.tags.clone() {
-                        tags.contains(&tag)
-                    } else {
-                        false
-                    }
+    let mut generate_tags = Vec::new();
+    for tag in &tags {
+        let slug = tag.to_lowercase().replace(' ', "-");
+
+        let mut tag_articles: Vec<Article> = Vec::new();
+        for article in &articles {
+            if article.has_tag(tag) {
+                tag_articles.push(article.clone());
+            }
+        }
+
+        // This is for the pagination, the first page is the base but if we interact
+        // with the next page button we need to fetch the json and show that
+        // statically for the crawlers
+        let pages = tag_articles.len().div_ceil(10);
+        if pages > 1 {
+            tokio::fs::create_dir_all(format!("./out/blog/tags/{slug}/pages")).await?;
+        }
+
+        for page in 1..=pages {
+            let path = if page == 1 {
+                format!("tags/{slug}.html")
+            } else {
+                format!("tags/{slug}/pages/{page}.html")
+            };
+            let tag = tag.clone();
+            let articles = tag_articles.clone();
+            let tags = tags.clone();
+            generate_tags.push(ssg.gen(path, move || {
+                NewTagPage(NewTagPageProps {
+                    tag,
+                    articles,
+                    tags,
+                    page,
                 })
-                .collect::<Vec<Article>>();
+            }));
+        }
+    }
 
-            let tag = tag.to_lowercase().replace(' ', "-");
-
-            ssg.gen(format!("tags/{tag}.html"), || {
-                Homepage(HomepageProps {
-                    articles: Some(articles_to_show),
-                    show_featured: false,
-                    page: None,
-                    max_page: 0,
-                })
-            })
-        });
-
-    join_all(tags).await;
+    for result in join_all(generate_tags).await {
+        result?;
+    }
 
     Ok(())
 }
@@ -204,7 +227,7 @@ fn list_articles() -> Result<Vec<Article>, Box<dyn std::error::Error>> {
     let esta_semana_en_rust_folder = fs::read_dir("./esta_semana_en_rust")?;
     articles.append(&mut posts_from_folder(esta_semana_en_rust_folder)?);
 
-    articles.sort_by(|a, b| b.date.cmp(&a.date));
+    articles.sort_by_key(|b| std::cmp::Reverse(b.date));
 
     Ok(articles)
 }
@@ -240,45 +263,24 @@ fn posts_from_folder(paths: ReadDir) -> Result<Vec<Article>, Box<dyn std::error:
     }
     Ok(articles)
 }
-
 async fn generate_pages(
-    mut articles: Vec<Article>,
+    articles: Vec<Article>,
     ssg: &Ssg<'_>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     tokio::fs::create_dir_all("./out/blog/pages").await?;
 
-    if let Some(last_this_week_in_rust) = articles.iter().position(|a| a.number_of_week.is_some()) {
-        articles.remove(last_this_week_in_rust);
+    // The first page is the homepage, generated by generate_homepage
+    let mut generate_pages = Vec::new();
+    for page in 2..=page_count(&articles) {
+        let articles = articles.clone();
+        generate_pages.push(ssg.gen(format!("pages/{page}.html"), move || {
+            NewHomepage(NewHomepageProps { articles, page })
+        }));
     }
-    if let Some(announce_position) = articles.iter().position(|a| {
-        a.tags
-            .as_ref()
-            .unwrap()
-            .contains(&"anuncio de la comunidad".to_string())
-    }) {
-        articles.remove(announce_position);
+
+    for result in join_all(generate_pages).await {
+        result?;
     }
-    let max_pages = articles.len() / 6;
-    let mut articles = articles.chunks(6).collect::<Vec<_>>();
-    articles.remove(0);
-    let articles = articles.clone();
-
-    let generate_articles = articles
-        .iter()
-        .enumerate()
-        .map(|(index, articles_to_show)| {
-            let articles_to_show = articles_to_show.to_vec();
-            ssg.gen(format!("pages/{}.html", index + 1), move || {
-                Homepage(HomepageProps {
-                    articles: Some(articles_to_show),
-                    show_featured: false,
-                    page: Some(index + 1),
-                    max_page: max_pages,
-                })
-            })
-        });
-
-    join_all(generate_articles).await;
 
     Ok(())
 }

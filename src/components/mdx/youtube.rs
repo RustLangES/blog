@@ -1,17 +1,18 @@
-use leptos::{component, view, IntoView};
+use leptos::prelude::*;
 
 #[component]
 #[allow(clippy::needless_pass_by_value)]
 #[must_use]
 pub fn Youtube(video: String) -> impl IntoView {
     view! {
-        <div class="layout">
+        <div class="mb-8 w-full max-w-[560px]">
             <iframe
                 width="560"
                 height="315"
-                src=format!("https://www.youtube.com/embed/{video}?si=mvuVOHvxBTxYOujJ")
+                class="aspect-video h-auto w-full"
+                src=format!("https://www.youtube.com/embed/{video}")
                 title="YouTube video player"
-                frameborder="0"
+                style="border: 0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowfullscreen
             ></iframe>

@@ -8,7 +8,7 @@ use crate::{
     },
     models::article::Article,
 };
-use leptos::{component, view, IntoView};
+use leptos::prelude::*;
 use leptos_mdx::mdx::{Components, Mdx, MdxComponentProps};
 
 #[component]
@@ -48,25 +48,27 @@ pub fn BlogContent(#[prop()] article: Article) -> impl IntoView {
                                     <h5>{article.author}</h5>
                                 </>
                             }
+                                .into_any()
                         } else {
-                            view! { <></> }
+                            ().into_any()
                         }}
                         {if social.is_empty() {
-                            view! { <></> }
+                            ().into_any()
                         } else {
                             view! {
                                 <>
                                     <hr class="h-[0.875rem] w-px bg-gray-700 border-0" />
                                 </>
                             }
+                                .into_any()
                         }}
                         <div class="flex flex-row gap-2 items-center">
                             {social
-                                .iter()
+                                .into_iter()
                                 .map(|(net, url)| {
                                     view! {
                                         <a target="_blank" href=url>
-                                            <StrToIcon v=net.to_string() size=15 />
+                                            <StrToIcon v=net size=15 />
                                         </a>
                                     }
                                 })
