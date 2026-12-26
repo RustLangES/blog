@@ -4,7 +4,7 @@
   "description": "![image](https://github.com/RustLangES/blog/assets/56278796/ba1ac759-3fda-4983-80d2-965398bf8d35)",
   "main": "input.css",
   "dependencies": {
-    "@rustlanges/styles": "file:../design-system-components/styles",
+    "@rustlanges/styles": "file:design-system-components/styles",
     "@tailwindcss/cli": "^4.3.5",
     "@tailwindcss/typography": "^0.5.19",
     "tailwindcss": "^4.3.5"

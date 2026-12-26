@@ -6,7 +6,7 @@
 @source "./src";
 @source "./articles";
 @source "./esta_semana_en_rust";
-@source "../design-system-components/crates/leptos/src";
+@source "./design-system-components/crates/leptos/src";
 
 @custom-variant dark {
   &:where([data-theme="dark"], [data-theme="dark"] *) {

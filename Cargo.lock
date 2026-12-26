@@ -1250,13 +1250,14 @@ dependencies = [
  "chrono",
  "leptos",
  "rustlanges-components-core",
+ "serde",
  "tailwind_fuse",
 ]
 
 [[package]]
 name = "leptos-mdx"
 version = "0.1.0"
-source = "git+https://github.com/RustLangES/leptos-mdx.git?branch=leptos-0.8.19#7db0d9b07a6337ed531d60c16398da68349a2dba"
+source = "git+https://github.com/RustLangES/leptos-mdx.git?branch=leptos-0.8.19#71cd4c8d49a0004281915f4d9cb536fb2a41c10d"
 dependencies = [
  "femark",
  "frontmatter",
