@@ -3,3 +3,6 @@ out
 .idea/
 node_modules/
 style/output.css
+sitemap.xml
+.direnv/
+bundled.css
