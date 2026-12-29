@@ -1,0 +1,23 @@
+{
+  "lsp": {
+    "rust-analyzer": {
+      "binary": {
+        "path": "rust-analyzer"
+      },
+      "initialization_options": {
+        "cargo": {
+          "features": [
+            "ssr"
+          ]
+        },
+        "check": {
+          "command": "check",
+          "extraArgs": [
+            "--features",
+            "ssr"
+          ]
+        }
+      }
+    }
+  }
+}
