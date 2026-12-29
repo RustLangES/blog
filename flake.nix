@@ -2,47 +2,51 @@
   description = "A Blog";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    flake-utils.url = "github:numtide/flake-utils";
     rust-overlay.url = "github:oxalica/rust-overlay";
   };
 
   outputs = {
-    self,
     nixpkgs,
+    flake-utils,
     rust-overlay,
     ...
-  }: let
-    system = "x86_64-linux";
-    overlays = [(import rust-overlay)];
-    #pkgs = nixpkgs.legacyPackages.${system};
-    pkgs = import nixpkgs {
-      inherit system overlays;
-    };
-    rust = pkgs.buildPackages.rust-bin.stable.latest.minimal;
-    buildInputs = with pkgs; [
-      rust
-      leptosfmt
-      cargo-watch
-      miniserve
-      openssl
-      tailwindcss
-      pkg-config
-    ];
-  in {
-    formatter.x86_64-linux = nixpkgs.legacyPackages.${system}.alejandra;
-    environment.variables = {
-      PKG_CONFIG_PATH = "${pkgs.openssl.dev}/lib/pkgconfig";
-    };
-    devShells.${system}.default = pkgs.mkShell {
-      inherit buildInputs;
-      shellHook = ''mkdir -p out
-      echo "Bienvenido al Blog."
-      echo -e 'puede usar los comandos:
-                \x1b[93m#[Para compilar y ejecutar el servidor web local]\x1b[0m
-                  cargo watch -x run --shell "tailwindcss -i ./input.css -o ./out/output.css && cargo run" &
-                \x1b[93m#[Para ejecutar o correr los archivos estáticos de tu sitio web localmente]\x1b[0m
-                   miniserve out --index index.html'
-                    '';
-    };
-  };
+  }:
+    flake-utils.lib.eachDefaultSystem (
+      system: let
+        overlays = [(import rust-overlay)];
+        pkgs = import nixpkgs {
+          inherit system overlays;
+        };
+        rustToolchain = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
+      in {
+        formatter = pkgs.alejandra;
+
+        devShells.default = pkgs.mkShell {
+          buildInputs = with pkgs; [
+            rustToolchain
+            leptosfmt
+            cargo-watch
+            miniserve
+            tailwindcss_4
+            pkg-config
+            openssl
+            just
+            wget
+            binaryen
+          ];
+
+          shellHook = ''
+            mkdir -p out
+            echo "Bienvenido al Blog."
+            echo -e 'Puede usar los comandos:
+              \x1b[93m#[Para compilar y ejecutar el servidor web local]\x1b[0m
+                cargo watch -x run --shell "tailwindcss -i ./input.css -o ./out/output.css && cargo run" &
+              \x1b[93m#[Para servir los archivos estáticos localmente]\x1b[0m
+                miniserve out --index out/blog/index.html'
+          '';
+        };
+      }
+    );
 }
