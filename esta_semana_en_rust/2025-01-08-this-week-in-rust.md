@@ -1,7 +1,7 @@
 ---
 title: "Esta semana en Rust #43"
 number_of_week: 43
-description: Esta Semana en Rust: oportunidades laborales, equilibrio entre precisión y educación, y lo mejor de la comunidad.
+description: "Esta Semana en Rust: oportunidades laborales, equilibrio entre precisión y educación, y lo mejor de la comunidad."
 date: 2025-01-08
 tags:
   - rust
