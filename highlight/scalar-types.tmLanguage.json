@@ -1,0 +1,14 @@
+{
+  "name": "scalar-types",
+  "scopeName": "scalar-types.injection",
+  "injectTo": [
+    "source.rust"
+  ],
+  "injectionSelector": "L:source.rust -comment -string",
+  "patterns": [
+    {
+      "match": "(?<=: |<|&|as |-> )[iu]\\d+\\b",
+      "name": "entity.name.type.numeric.rust"
+    }
+  ]
+}
