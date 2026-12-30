@@ -16,6 +16,7 @@ use crate::{
         icons::comments::CommentIcon,
         mdx::{
             center::{Center, CenterProps},
+            code_highlighter::CODE_HIGHLIGHTER,
             youtube::{Youtube, YoutubeProps},
         },
         new_layout::NewLayout,
@@ -28,6 +29,7 @@ const ARTICLE_SCRIPT: &str = include_str!("../scripts/article.js");
 
 fn mdx_components() -> Components {
     let mut components = Components::new();
+    components.set_highlighter(&CODE_HIGHLIGHTER);
     components.add_props(
         "youtube".to_string(),
         Youtube,
@@ -135,7 +137,7 @@ pub fn NewArticlePage(
                                                 view! {
                                                     <img
                                                         src=format!("https://avatars.githubusercontent.com/{user}")
-                                                        alt=""
+                                                        alt=user
                                                         width="40"
                                                         height="40"
                                                         class="size-10 rounded-full border border-black"

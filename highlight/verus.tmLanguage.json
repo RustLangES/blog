@@ -1,0 +1,18 @@
+{
+  "name": "verus",
+  "scopeName": "verus.injection",
+  "injectTo": [
+    "source.rust"
+  ],
+  "injectionSelector": "L:source.rust -comment -string",
+  "patterns": [
+    {
+      "match": "^\\s*(requires|ensures)\\b(?!\\s*[(=.:!])",
+      "captures": {
+        "1": {
+          "name": "keyword.other.rust"
+        }
+      }
+    }
+  ]
+}
