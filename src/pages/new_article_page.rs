@@ -27,8 +27,9 @@ use crate::{
 
 const ARTICLE_SCRIPT: &str = include_str!("../scripts/article.js");
 
-fn mdx_components() -> Components {
+fn mdx_components(article: &Article) -> Components {
     let mut components = Components::new();
+    components.set_hard_breaks(article.number_of_week.is_none());
     components.set_highlighter(&CODE_HIGHLIGHTER);
     components.add_props(
         "youtube".to_string(),
@@ -90,7 +91,8 @@ pub fn NewArticlePage(
     let content = if article.devto {
         view! { <div inner_html=article.content.clone()></div> }.into_any()
     } else {
-        view! { <Mdx source=article.content.clone() components=mdx_components() /> }.into_any()
+        view! { <Mdx source=article.content.clone() components=mdx_components(&article) /> }
+            .into_any()
     };
 
     view! {

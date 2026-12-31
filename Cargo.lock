@@ -1257,12 +1257,10 @@ dependencies = [
 [[package]]
 name = "leptos-mdx"
 version = "0.1.0"
-source = "git+https://github.com/RustLangES/leptos-mdx.git?branch=leptos-0.8.19#2a04c56230a75c88f1924823d6ca0deec88d6d7c"
 dependencies = [
  "femark",
  "frontmatter",
  "leptos",
- "regex",
  "shiki",
  "shiki-langs",
  "tl",

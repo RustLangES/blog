@@ -19,6 +19,7 @@ pub fn BlogContent(
     #[prop(default = false)] is_html: bool,
 ) -> impl IntoView {
     let mut components = Components::new();
+    components.set_hard_breaks(true);
     let social = article.social.clone().unwrap_or_default();
 
     components.add_props(

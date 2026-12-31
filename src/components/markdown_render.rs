@@ -9,6 +9,7 @@ use crate::components::mdx::{
 #[component]
 pub fn MarkdownRender(content: String) -> impl IntoView {
     let mut components = Components::new();
+    components.set_hard_breaks(true);
     components.add_props(
         "youtube".to_string(),
         Youtube,
